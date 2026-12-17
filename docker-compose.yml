@@ -1,0 +1,19 @@
+services:
+  spark-app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: financial-reports-spark
+    env_file:
+      - .env
+    volumes:
+      - ./data/input:/data/input
+      - ./data/reference:/data/reference
+      - ./src:/app/src
+      - checkpoints:/checkpoints
+      - ./output:/data/output
+    command: ["python", "-m", "src.main"]
+    restart: "no"
+
+volumes:
+  checkpoints:

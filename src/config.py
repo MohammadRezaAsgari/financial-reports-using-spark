@@ -27,7 +27,7 @@ class Settings:
     checkpoint_dir: str
     output_dir: str
 
-    # MinIO / S3A
+    # MinIO / S3A (used in step 3)
     minio_endpoint: str
     minio_access_key: str
     minio_secret_key: str
@@ -37,8 +37,6 @@ class Settings:
     # Streaming / domain
     watermark_duration: str
     max_files_per_trigger: int
-    # How many millirials equal 1 Toman. Default 10000 based on:
-    # 1 Toman = 10 Rials, 1 millirial = 0.001 Rial => 1 Toman = 10,000 millirials.
     revenue_conversion_factor: Decimal
 
     @property
@@ -50,7 +48,6 @@ class Settings:
         return str(Path(self.reference_file))
 
     def report_output_path(self, report_name: str) -> str:
-        # S3A path inside the configured bucket.
         return f"s3a://{self.minio_bucket}/{report_name}"
 
     def checkpoint_path(self, report_name: str) -> str:

@@ -23,7 +23,7 @@ def parse_and_clean_transactions(df: DataFrame) -> DataFrame:
         .withColumn("DEBIT_AMOUNT_42", F.col("DEBIT_AMOUNT_42").cast(T.DecimalType(18, 6)))
     )
 
-    dq_issues = F.array_remove(
+    dq_issues = F.array_compact(
         F.array(
             F.when(F.col("raw_RECORD_DATE").isNull(), F.lit("missing_record_date")),
             F.when(
@@ -40,8 +40,7 @@ def parse_and_clean_transactions(df: DataFrame) -> DataFrame:
                 F.lit("invalid_debit_amount"),
             ),
             F.when(F.col("DEBIT_AMOUNT_42") < F.lit(0), F.lit("negative_debit_amount")),
-        ),
-        None,
+        )
     )
 
     return (

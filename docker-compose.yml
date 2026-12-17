@@ -12,7 +12,7 @@ services:
       - ./src:/app/src
       - checkpoints:/checkpoints
       - ./output:/data/output
-    command: ["python", "-m", "src.main"]
+    command: ["python3", "-m", "src.main"]
     restart: "no"
 
 volumes:

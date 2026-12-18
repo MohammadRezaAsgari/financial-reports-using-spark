@@ -27,7 +27,7 @@ class Settings:
     checkpoint_dir: str
     output_dir: str
 
-    # MinIO / S3A (used in step 3)
+    # MinIO / S3A
     minio_endpoint: str
     minio_access_key: str
     minio_secret_key: str

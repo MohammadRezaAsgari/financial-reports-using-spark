@@ -1,4 +1,22 @@
 services:
+  minio:
+    build:
+      context: .
+      dockerfile: docker/minio/Dockerfile
+    container_name: financial-reports-minio
+    env_file:
+      - .env
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   spark-app:
     build:
       context: .
@@ -6,14 +24,17 @@ services:
     container_name: financial-reports-spark
     env_file:
       - .env
+    depends_on:
+      minio:
+        condition: service_healthy
     volumes:
       - ./data/input:/data/input
       - ./data/reference:/data/reference
       - ./src:/app/src
       - checkpoints:/checkpoints
-      - ./output:/data/output
     command: ["python3", "-m", "src.main"]
     restart: "no"
 
 volumes:
   checkpoints:
+  minio-data:

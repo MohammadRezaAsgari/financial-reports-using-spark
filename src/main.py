@@ -14,7 +14,12 @@ from src.aggregations.reports import (
 )
 from src.config import Settings, load_settings
 from src.ingestion.source import build_spark, load_reference_paytypes, read_transactions_stream
-from src.storage.local import write_min_max_batch, write_report_batch
+from src.storage.minio import (
+    configure_s3a,
+    ensure_bucket_exists,
+    write_min_max_batch,
+    write_report_batch,
+)
 from src.transformations.cleaning import parse_and_clean_transactions
 from src.transformations.enrichment import enrich_with_paytype
 
@@ -30,7 +35,7 @@ def _write_batch_factory(settings: Settings, report_name: str):
     writer = write_min_max_batch if report_name == "min_max_revenue" else write_report_batch
 
     def write_batch(batch_df: DataFrame, batch_id: int) -> None:
-        writer(batch_df, batch_id, settings.output_dir, report_name)
+        writer(batch_df, batch_id, settings, report_name)
 
     return write_batch
 
@@ -41,6 +46,9 @@ def main() -> None:
 
     spark = build_spark(settings)
     try:
+        configure_s3a(spark, settings)
+        ensure_bucket_exists(settings)
+
         reference_df = load_reference_paytypes(spark, settings)
         raw_stream = read_transactions_stream(spark, settings)
         cleaned = parse_and_clean_transactions(raw_stream)

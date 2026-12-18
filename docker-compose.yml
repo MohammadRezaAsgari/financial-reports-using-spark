@@ -1,18 +1,17 @@
 services:
   minio:
-    build:
-      context: .
-      dockerfile: docker/minio/Dockerfile
+    image: docker.arvancloud.ir/coollabsio/minio:latest
     container_name: financial-reports-minio
     env_file:
       - .env
+    command: ["server", "/data", "--console-address", ":9001"]
     volumes:
       - minio-data:/data
     ports:
       - "9000:9000"
       - "9001:9001"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD-SHELL", "mc alias set health http://localhost:9000 \"$MINIO_ROOT_USER\" \"$MINIO_ROOT_PASSWORD\" >/dev/null 2>&1 && mc ready health"]
       interval: 5s
       timeout: 3s
       retries: 20

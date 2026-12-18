@@ -22,9 +22,7 @@ Build a Python + Apache Spark **Structured Streaming** pipeline that reads trans
 │   └── reference/
 │       └── Ref.xlsx            # Static paytype mapping
 ├── docker/
-│   ├── Dockerfile              # Spark app image (+ S3A jars)
-│   └── minio/
-│       └── Dockerfile          # MinIO server built from the official binary
+│   └── Dockerfile              # Spark app image (+ S3A jars)
 ├── src/
 │   ├── config.py               # Environment-based configuration
 │   ├── main.py                 # Application entry point
@@ -36,7 +34,6 @@ Build a Python + Apache Spark **Structured Streaming** pipeline that reads trans
 │   ├── aggregations/
 │   │   └── reports.py          # Report aggregations
 │   └── storage/
-│       ├── local.py            # Earlier local CSV sinks (kept for reference)
 │       └── minio.py            # MinIO/S3A sink helpers
 ├── .env
 ├── .gitignore
@@ -113,7 +110,7 @@ Assumption used, made explicit and configurable:
 
 ## Storage (MinIO)
 
-- `docker-compose.yml` starts a local MinIO service and the Spark app.
+- `docker-compose.yml` starts `docker.arvancloud.ir/coollabsio/minio:latest` and the Spark app.
 - The Spark image includes `hadoop-aws` and the AWS SDK bundle so it can write to `s3a://...`.
 - At startup the app configures Spark S3A settings from `.env` and creates the target bucket if it does not exist.
 - Each report is written to `s3a://<MINIO_BUCKET>/<report_name>/batch-<id>/` as CSV (Spark writes a part file + `_SUCCESS`).
@@ -125,7 +122,7 @@ Assumption used, made explicit and configurable:
 See `.env` for defaults:
 
 - `SPARK_MASTER`, `SPARK_APP_NAME`
-- `INPUT_DIR`, `REFERENCE_FILE`, `CHECKPOINT_DIR`, `OUTPUT_DIR`
+- `INPUT_DIR`, `REFERENCE_FILE`, `CHECKPOINT_DIR`
 - `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_USE_SSL`
 - `WATERMARK_DURATION`, `MAX_FILES_PER_TRIGGER`
 - `REVENUE_CONVERSION_FACTOR`

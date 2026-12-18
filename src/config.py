@@ -25,7 +25,6 @@ class Settings:
     input_dir: str
     reference_file: str
     checkpoint_dir: str
-    output_dir: str
 
     # MinIO / S3A
     minio_endpoint: str
@@ -61,7 +60,6 @@ def load_settings() -> Settings:
         input_dir=_get_env("INPUT_DIR", "/data/input"),
         reference_file=_get_env("REFERENCE_FILE", "/data/reference/Ref.xlsx"),
         checkpoint_dir=_get_env("CHECKPOINT_DIR", "/checkpoints"),
-        output_dir=_get_env("OUTPUT_DIR", "/data/output"),
         minio_endpoint=_get_env("MINIO_ENDPOINT", "http://minio:9000"),
         minio_access_key=_get_env("MINIO_ACCESS_KEY", "minioadmin"),
         minio_secret_key=_get_env("MINIO_SECRET_KEY", "minioadmin"),
